@@ -1,4 +1,4 @@
-![Latest](https://img.shields.io/badge/latest-v2.21.9-blue)
+![Latest](https://img.shields.io/badge/latest-v2.21.10-blue)
 
 # Changelog
 
@@ -6,6 +6,18 @@ This page summarizes recent wiki-relevant releases. The authoritative release hi
 
 > [!NOTE]
 > Wiki summaries intentionally focus on user-facing documentation changes and workflow boundaries. Use the repository changelog for exact release notes.
+
+## v2.21.10 · Linux Claude Code Install Compatibility
+
+Fixes a Linux Claude Code install failure where the installer could fail while materializing the root `plugin -> .` symlink.
+
+Visible packaging points:
+
+- The repository now uses a real `plugin/` child directory instead of a root self-symlink.
+- Codex marketplace installs still use the child-source path through `plugin/.codex-plugin/plugin.json`, with `plugin/skills/` included in the installed package.
+- The validator now rejects a symlinked `plugin` path and checks the child Codex manifest.
+
+Boundary: packaging compatibility only. No skill behavior change, runtime enforcement, or hook parity change.
 
 ## v2.21.9 · Codex Skill Invocation Guidance
 
@@ -104,8 +116,8 @@ Fixes the Codex installed-cache validator context without changing skill behavio
 
 Visible documentation points:
 
-- `tests/validate-structure.sh` now accepts the installed-cache shape where Codex omits `plugin -> .` because the installed root is already the plugin root.
-- Source and marketplace snapshots still require `plugin -> .` for publishability, because the Codex marketplace descriptor points at `./plugin`.
+- `tests/validate-structure.sh` now accepts the installed-cache shape where Codex omits the source-only `plugin` child because the installed root is already the plugin root.
+- Source and marketplace snapshots still require a `plugin` child source for publishability, because the Codex marketplace descriptor points at `./plugin`. In v2.21.2 this was a symlink; v2.21.10 replaces it with a real directory.
 - `docs/codex-integration.md` explains when to run source/marketplace validation versus installed-cache validation.
 
 Boundary: packaging validation and documentation only. No runtime enforcement, marketplace behavior change, skill behavior change, or Claude hook port to Codex.
